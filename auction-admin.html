@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPL 5.0 | Central Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#101827;color:#fff;min-height:100vh}
+header{background:#0b1220;padding:18px;text-align:center;border-bottom:3px solid #ffc928}
+header h1{color:#ffc928;font-size:23px}
+header p{color:#cbd5e1;margin-top:6px;font-size:13px}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:18px}
+h2{color:#ffc928;margin-bottom:16px;font-size:21px}
+h3{color:#ffc928;margin-bottom:12px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;background:#0f172a;color:white;border:1px solid #475569;border-radius:7px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:#cbd5e1}
+button{background:#ffc928;color:#111827;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#eab308}
+button.danger{background:#dc2626;color:white}
+button.secondary{background:#475569;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.stat{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:20px;text-align:center}
+.stat strong{display:block;color:#ffc928;font-size:27px;margin-bottom:5px}
+.stat span{color:#cbd5e1;font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:#263449;color:white}
+.tabs button.active{background:#ffc928;color:#111827}
+.section{display:none}
+.section.active{display:block}
+.item{background:#0f172a;border:1px solid #334155;padding:14px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.item strong{color:#ffc928}
+.item small{color:#94a3b8}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+#message{padding:12px;text-align:center;color:#fbbf24;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px;border-bottom:1px solid #334155;text-align:left;font-size:13px}
+th{color:#ffc928}
+.table-wrap{overflow-x:auto}
+footer{text-align:center;padding:20px;color:#94a3b8}
+#loginBox{max-width:430px;margin:45px auto}
+@media(max-width:600px){.container{padding:12px}.card{padding:14px}header h1{font-size:19px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>KHALIPUR PREMIER LEAGUE</h1>
+<p>KPL 5.0 | CENTRAL ADMIN PANEL</p>
+</header>
+
+<div class="container">
+
+<div id="loginBox" class="card">
+<h2>ADMIN LOGIN</h2>
+<p style="color:#cbd5e1;margin-bottom:15px">শুধুমাত্র অনুমোদিত KPL Admin প্রবেশ করতে পারবেন।</p>
+<label>Admin Email</label>
+<input id="email" type="email" placeholder="Enter admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<button id="loginBtn" onclick="login()" style="width:100%">LOGIN</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="row">
+<h2>ADMIN DASHBOARD</h2>
+<button class="danger" onclick="logout()">LOGOUT</button>
+</div>
+
+<div class="grid">
+<div class="stat"><strong id="playerCount">0</strong><span>Total Players</span></div>
+<div class="stat"><strong id="teamCount">0</strong><span>Total Teams</span></div>
+<div class="stat"><strong id="ownerCount">0</strong><span>Total Owners</span></div>
+<div class="stat"><strong id="soldCount">0</strong><span>Players Sold</span></div>
+</div>
+
+<div class="tabs" id="tabs">
+<button class="active" onclick="showTab('home',this)">Dashboard</button>
+<button onclick="showTab('players',this)">Players</button>
+<button onclick="showTab('auction',this)">Auction</button>
+<button onclick="showTab('teams',this)">Teams</button>
+<button onclick="showTab('owners',this)">Owners</button>
+<button onclick="showTab('notices',this)">Notices</button>
+<button onclick="showTab('matches',this)">Matches</button>
+<button onclick="showTab('points',this)">Points Table</button>
+</div>
+
+<p id="message"></p>
+
+<section id="home" class="section active">
+<div class="card">
+<h2>Welcome to KPL 5.0</h2>
+<p style="color:#cbd5e1;line-height:1.8">
+এই Admin Panel থেকে KPL-এর Players, Auction Results, Teams, Owners,
+Notices, Match Schedule এবং Points Table পরিচালনা করতে পারবেন।
+</p>
+<button onclick="refreshAll()">REFRESH DASHBOARD</button>
+</div>
+</section>
+
+<section id="players" class="section">
+<div class="card">
+<h2>PLAYER MANAGEMENT</h2>
+<input id="playerSearch" placeholder="Search player..." oninput="renderPlayers()">
+<div id="playerList"></div>
+</div>
+</section>
+
+<section id="auction" class="section">
+<div class="card">
+<h2>AUCTION MANAGEMENT</h2>
+<label>Select Player</label>
+<select id="auctionPlayer"></select>
+<label>Select Team</label>
+<select id="auctionTeam"></select>
+<label>Auction Status</label>
+<select id="auctionStatus">
+<option value="PENDING">PENDING</option>
+<option value="SOLD">SOLD</option>
+<option value="UNSOLD">UNSOLD</option>
+</select>
+<label>Sold Price (₹)</label>
+<input id="soldPrice" type="number" min="0" placeholder="Enter sold price">
+<button onclick="saveAuction()">SAVE AUCTION RESULT</button>
+<div id="auctionList"></div>
+</div>
+</section>
+
+<section id="teams" class="section">
+<div class="card">
+<h2>TEAM MANAGEMENT</h2>
+<label>Team Name</label>
+<input id="teamName" placeholder="Enter team name">
+<label>Team Logo URL (optional)</label>
+<input id="teamLogo" placeholder="Enter logo URL">
+<button onclick="saveTeam()">ADD TEAM</button>
+<div id="teamList"></div>
+</div>
+</section>
+
+<section id="owners" class="section">
+<div class="card">
+<h2>OWNER MANAGEMENT</h2>
+<input type="hidden" id="ownerId">
+<label>Select Team</label>
+<select id="ownerTeam"></select>
+<label>Owner Name</label>
+<input id="ownerName" placeholder="Owner name">
+<label>Phone</label>
+<input id="ownerPhone" placeholder="Phone number">
+<label>WhatsApp</label>
+<input id="ownerWhatsapp" placeholder="WhatsApp number">
+<label>Email</label>
+<input id="ownerEmail" type="email" placeholder="Email">
+<label>Photo URL (optional)</label>
+<input id="ownerPhoto" placeholder="Photo URL">
+<label>Address</label>
+<textarea id="ownerAddress" placeholder="Address"></textarea>
+<button onclick="saveOwner()">SAVE OWNER</button>
+<button class="secondary" onclick="clearOwner()">CLEAR FORM</button>
+<div id="ownerList"></div>
+</div>
+</section>
+
+<section id="notices" class="section">
+<div class="card">
+<h2>NOTICE MANAGEMENT</h2>
+<input type="hidden" id="noticeId">
+<label>Notice Title</label>
+<input id="noticeTitle" placeholder="Notice title">
+<label>Notice Message</label>
+<textarea id="noticeMessage" placeholder="Write notice"></textarea>
+<label>Notice Status</label>
+<select id="noticeActive">
+<option value="true">Active</option>
+<option value="false">Inactive</option>
+</select>
+<button onclick="saveNotice()">SAVE NOTICE</button>
+<button class="secondary" onclick="clearNotice()">CLEAR FORM</button>
+<div id="noticeList"></div>
+</div>
+</section>
+
+<section id="matches" class="section">
+<div class="card">
+<h2>MATCH SCHEDULE MANAGEMENT</h2>
+<input type="hidden" id="matchId">
+<label>Team One</label>
+<select id="matchTeamOne"></select>
+<label>Team Two</label>
+<select id="matchTeamTwo"></select>
+<label>Match Date</label>
+<input id="matchDate" type="date">
+<label>Match Time</label>
+<input id="matchTime" type="time">
+<label>Venue</label>
+<input id="matchVenue" placeholder="Match venue">
+<label>Result</label>
+<textarea id="matchResult" placeholder="Match result (optional)"></textarea>
+<button onclick="saveMatch()">SAVE MATCH</button>
+<button class="secondary" onclick="clearMatch()">CLEAR FORM</button>
+<div id="matchList"></div>
+</div>
+</section>
+
+<section id="points" class="section">
+<div class="card">
+<h2>POINTS TABLE MANAGEMENT</h2>
+<label>Select Team</label>
+<select id="pointsTeam"></select>
+<label>Played</label>
+<input id="played" type="number" min="0" value="0">
+<label>Won</label>
+<input id="won" type="number" min="0" value="0">
+<label>Lost</label>
+<input id="lost" type="number" min="0" value="0">
+<label>Points</label>
+<input id="points" type="number" min="0" value="0">
+<label>Net Run Rate</label>
+<input id="nrr" type="number" step="0.001" value="0">
+<button onclick="savePoints()">SAVE POINTS</button>
+<div id="pointsList"></div>
+</div>
+</section>
+
+</div>
+</div>
+
+<footer>
+KHALIPUR PREMIER LEAGUE 5.0<br>
+Organised By: আলোর খোঁজে<br>
+RAJAN EDITZZ
+</footer>
+
+<script>
+const SUPABASE_URL="https://djgwsrjyibduqpkvaqkh.supabase.co";
+const SUPABASE_KEY="sb_publishable_zmE-m4X3Q2c8HzuCT4o8Pw_-qaHw4aD";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let players=[],teams=[],owners=[],notices=[],matches=[],pointsRows=[],auctions=[];
+
+function msg(text){
+ document.getElementById("message").textContent=text;
+}
+function loginMsg(text){
+ document.getElementById("loginMessage").textContent=text;
+}
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function showTab(id,button){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const btn=document.getElementById("loginBtn");
+ if(!email||!password){loginMsg("Email ও Password লিখুন।");return;}
+ btn.disabled=true;
+ loginMsg("Checking login...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){loginMsg(error.message);btn.disabled=false;return;}
+ const {data:allowed,error:adminError}=await db.rpc("is_kpl_admin");
+ if(adminError||allowed!==true){
+  await db.auth.signOut();
+  loginMsg("এই অ্যাকাউন্ট KPL Admin নয়।");
+  btn.disabled=false;
+  return;
+ }
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ await refreshAll();
+}
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+async function refreshAll(){
+ msg("Loading data...");
+ const results=await Promise.all([
+  db.from("registrations").select("*").order("created_at",{ascending:false}),
+  db.from("teams").select("*").order("name"),
+  db.from("owners").select("*").order("owner_name"),
+  db.from("notices").select("*").order("created_at",{ascending:false}),
+  db.from("matches").select("*").order("match_date"),
+  db.from("points_table").select("*").order("points",{ascending:false}),
+  db.from("auction_results").select("*").order("updated_at",{ascending:false})
+ ]);
+ const names=["Players","Teams","Owners","Notices","Matches","Points Table","Auction Results"];
+ const errors=[];
+ results.forEach((r,i)=>{
+  if(r.error)errors.push(names[i]+": "+r.error.message);
+ });
+ players=results[0].data||[];
+ teams=results[1].data||[];
+ owners=results[2].data||[];
+ notices=results[3].data||[];
+ matches=results[4].data||[];
+ pointsRows=results[5].data||[];
+ auctions=results[6].data||[];
+ document.getElementById("playerCount").textContent=players.length;
+ document.getElementById("teamCount").textContent=teams.length;
+ document.getElementById("ownerCount").textContent=owners.length;
+ document.getElementById("soldCount").textContent=auctions.filter(a=>a.auction_status==="SOLD").length;
+ fillSelects();
+ renderPlayers();renderTeams();renderOwners();renderNotices();
+ renderMatches();renderPoints();renderAuctions();
+ msg(errors.length?errors.join(" | "):"All data loaded successfully.");
+}
+function fillSelect(element,items,valueField,labelField,placeholder){
+ const el=document.getElementById(element);
+ const old=el.value;
+ el.innerHTML='<option value="">'+esc(placeholder||"Select")+'</option>';
+ items.forEach(item=>{
+  const op=document.createElement("option");
+  op.value=item[valueField];
+  op.textContent=item[labelField];
+  el.appendChild(op);
+ });
+ if(items.some(x=>String(x[valueField])===String(old)))el.value=old;
+}
+function fillSelects(){
+ fillSelect("auctionPlayer",players,"id","player_name","Select Player");
+ fillSelect("auctionTeam",teams,"id","name","Select Team");
+ fillSelect("ownerTeam",teams,"id","name","Select Team");
+ fillSelect("matchTeamOne",teams,"name","name","Select Team One");
+ fillSelect("matchTeamTwo",teams,"name","name","Select Team Two");
+ fillSelect("pointsTeam",teams,"name","name","Select Team");
+}
+function renderPlayers(){
+ const q=document.getElementById("playerSearch").value.toLowerCase();
+ const list=players.filter(p=>(p.player_name||"").toLowerCase().includes(q));
+ document.getElementById("playerList").innerHTML=list.map(p=>`
+ <div class="item">
+ <div class="row"><strong>${esc(p.player_name)}</strong><span>${esc(p.status||"pending")}</span></div>
+ <small>Phone: ${esc(p.phone||"—")} | Category: ${esc(p.category||"—")}</small>
+ <br><button class="secondary" onclick="changePlayerStatus(${Number(p.id)},'approved')">APPROVE</button>
+ <button class="danger" onclick="deletePlayer(${Number(p.id)})">DELETE</button>
+ </div>`).join("")||"No players found.";
+}
+async function changePlayerStatus(id,status){
+ if(!confirm("Player status update করবেন?"))return;
+ const {error}=await db.from("registrations").update({status}).eq("id",id);
+ msg(error?error.message:"Player status updated.");
+ await refreshAll();
+}
+async function deletePlayer(id){
+ if(!confirm("এই Player Registration মুছে ফেলবেন? Auction record-ও মুছে যেতে পারে।"))return;
+ const {error}=await db.from("registrations").delete().eq("id",id);
+ msg(error?error.message:"Player deleted.");
+ await refreshAll();
+}
+function renderTeams(){
+ document.getElementById("teamList").innerHTML=teams.map(t=>`
+ <div class="item"><strong>${esc(t.name)}</strong><br><small>${esc(t.logo||"No logo")}</small>
+ <br><button class="danger" onclick="deleteTeam(${Number(t.id)})">DELETE</button></div>`).join("")||"No teams.";
+}
+async function saveTeam(){
+ const name=document.getElementById("teamName").value.trim();
+ const logo=document.getElementById("teamLogo").value.trim();
+ if(!name){msg("Team name required.");return;}
+ const {error}=await db.from("teams").insert({name,logo:logo||null});
+ msg(error?error.message:"Team added.");
+ if(!error){document.getElementById("teamName").value="";document.getElementById("teamLogo").value="";}
+ await refreshAll();
+}
+async function deleteTeam(id){
+ if(!confirm("Team delete করবেন? সংশ্লিষ্ট Owner/Player-এর ওপর প্রভাব পড়তে পারে।"))return;
+ const {error}=await db.from("teams").delete().eq("id",id);
+ msg(error?error.message:"Team deleted.");
+ await refreshAll();
+}
+function clearOwner(){
+ ["ownerId","ownerName","ownerPhone","ownerWhatsapp","ownerEmail","ownerPhoto","ownerAddress"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("ownerTeam").value="";
+}
+function renderOwners(){
+ document.getElementById("ownerList").innerHTML=owners.map(o=>`
+ <div class="item"><strong>${esc(o.owner_name)}</strong><br>
+ <small>Team: ${esc(teams.find(t=>String(t.id)===String(o.team_id))?.name||"Unknown")} | Phone: ${esc(o.phone||"—")}</small>
+ <br><button class="secondary" onclick="editOwner(${Number(o.id)})">EDIT</button>
+ <button class="danger" onclick="deleteOwner(${Number(o.id)})">DELETE</button></div>`).join("")||"No owners.";
+}
+function editOwner(id){
+ const o=owners.find(x=>Number(x.id)===id);if(!o)return;
+ document.getElementById("ownerId").value=o.id;
+ document.getElementById("ownerTeam").value=o.team_id;
+ document.getElementById("ownerName").value=o.owner_name||"";
+ document.getElementById("ownerPhone").value=o.phone||"";
+ document.getElementById("ownerWhatsapp").value=o.whatsapp||"";
+ document.getElementById("ownerEmail").value=o.email||"";
+ document.getElementById("ownerPhoto").value=o.owner_photo||"";
+ document.getElementById("ownerAddress").value=o.address||"";
+}
+async function saveOwner(){
+ const id=document.getElementById("ownerId").value;
+ const team_id=document.getElementById("ownerTeam").value;
+ const owner_name=document.getElementById("ownerName").value.trim();
+ if(!team_id||!owner_name){msg("Team ও Owner Name দিন।");return;}
+ const data={
+  team_id:Number(team_id),owner_name,
+  phone:document.getElementById("ownerPhone").value.trim()||null,
+  whatsapp:document.getElementById("ownerWhatsapp").value.trim()||null,
+  email:document.getElementById("ownerEmail").value.trim()||null,
+  owner_photo:document.getElementById("ownerPhoto").value.trim()||null,
+  address:document.getElementById("ownerAddress").value.trim()||null,
+  updated_at:new Date().toISOString()
+ };
+ const result=id?await db.from("owners").update(data).eq("id",id):await db.from("owners").insert(data);
+ msg(result.error?result.error.message:"Owner saved.");
+ if(!result.error)clearOwner();
+ await refreshAll();
+}
+async function deleteOwner(id){
+ if(!confirm("Owner delete করবেন?"))return;
+ const {error}=await db.from("owners").delete().eq("id",id);
+ msg(error?error.message:"Owner deleted.");
+ await refreshAll();
+}
+function clearNotice(){
+ ["noticeId","noticeTitle","noticeMessage"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("noticeActive").value="true";
+}
+function renderNotices(){
+ document.getElementById("noticeList").innerHTML=notices.map(n=>`
+ <div class="item"><strong>${esc(n.title)}</strong><br>${esc(n.message)}
+ <br><small>${n.is_active?"ACTIVE":"INACTIVE"}</small>
+ <br><button class="secondary" onclick="editNotice(${Number(n.id)})">EDIT</button>
+ <button class="danger" onclick="deleteNotice(${Number(n.id)})">DELETE</button></div>`).join("")||"No notices.";
+}
+function editNotice(id){
+ const n=notices.find(x=>Number(x.id)===id);if(!n)return;
+ document.getElementById("noticeId").value=n.id;
+ document.getElementById("noticeTitle").value=n.title;
+ document.getElementById("noticeMessage").value=n.message;
+ document.getElementById("noticeActive").value=String(n.is_active);
+}
+async function saveNotice(){
+ const id=document.getElementById("noticeId").value;
+ const title=document.getElementById("noticeTitle").value.trim();
+ const message=document.getElementById("noticeMessage").value.trim();
+ if(!title||!message){msg("Notice title ও message লিখুন।");return;}
+ const data={title,message,is_active:document.getElementById("noticeActive").value==="true",updated_at:new Date().toISOString()};
+ const result=id?await db.from("notices").update(data).eq("id",id):await db.from("notices").insert(data);
+ msg(result.error?result.error.message:"Notice saved.");
+ if(!result.error)clearNotice();
+ await refreshAll();
+}
+async function deleteNotice(id){
+ if(!confirm("Notice delete করবেন?"))return;
+ const {error}=await db.from("notices").delete().eq("id",id);
+ msg(error?error.message:"Notice deleted.");
+ await refreshAll();
+}
+function clearMatch(){
+ ["matchId","matchDate","matchTime","matchVenue","matchResult"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("matchTeamOne").value="";
+ document.getElementById("matchTeamTwo").value="";
+}
+function renderMatches(){
+ document.getElementById("matchList").innerHTML=matches.map(m=>`
+ <div class="item"><strong>${esc(m.team_one)} vs ${esc(m.team_two)}</strong><br>
+ <small>${esc(m.match_date||"")} ${esc(m.match_time||"")} | ${esc(m.venue||"")}</small>
+ <br>${esc(m.result||"")}
+ <br><button class="secondary" onclick="editMatch(${Number(m.id)})">EDIT</button>
+ <button class="danger" onclick="deleteMatch(${Number(m.id)})">DELETE</button></div>`).join("")||"No matches.";
+}
+function editMatch(id){
+ const m=matches.find(x=>Number(x.id)===id);if(!m)return;
+ document.getElementById("matchId").value=m.id;
+ document.getElementById("matchTeamOne").value=m.team_one;
+ document.getElementById("matchTeamTwo").value=m.team_two;
+ document.getElementById("matchDate").value=m.match_date||"";
+ document.getElementById("matchTime").value=m.match_time||"";
+ document.getElementById("matchVenue").value=m.venue||"";
+ document.getElementById("matchResult").value=m.result||"";
+}
+async function saveMatch(){
+ const id=document.getElementById("matchId").value;
+ const team_one=document.getElementById("matchTeamOne").value;
+ const team_two=document.getElementById("matchTeamTwo").value;
+ if(!team_one||!team_two||team_one===team_two){msg("দুটি আলাদা Team নির্বাচন করুন।");return;}
+ const data={
+  team_one,team_two,
+  match_date:document.getElementById("matchDate").value||null,
+  match_time:document.getElementById("matchTime").value||null,
+  venue:document.getElementById("matchVenue").value.trim()||null,
+  result:document.getElementById("matchResult").value.trim()||null
+ };
+ const result=id?await db.from("matches").update(data).eq("id",id):await db.from("matches").insert(data);
+ msg(result.error?result.error.message:"Match saved.");
+ if(!result.error)clearMatch();
+ await refreshAll();
+}
+async function deleteMatch(id){
+ if(!confirm("Match delete করবেন?"))return;
+ const {error}=await db.from("matches").delete().eq("id",id);
+ msg(error?error.message:"Match deleted.");
+ await refreshAll();
+}
+function renderPoints(){
+ document.getElementById("pointsList").innerHTML=`
+ <div class="table-wrap"><table><thead><tr>
+ <th>Team</th><th>Played</th><th>Won</th><th>Lost</th><th>Points</th><th>NRR</th>
+ </tr></thead><tbody>${pointsRows.map(p=>`<tr>
+ <td>${esc(p.team_name)}</td><td>${p.played}</td><td>${p.won}</td><td>${p.lost}</td><td>${p.points}</td><td>${p.net_run_rate}</td>
+ </tr>`).join("")}</tbody></table></div>`;
+}
+async function savePoints(){
+ const team_name=document.getElementById("pointsTeam").value;
+ if(!team_name){msg("Team নির্বাচন করুন।");return;}
+ const data={
+  team_name,
+  played:Number(document.getElementById("played").value)||0,
+  won:Number(document.getElementById("won").value)||0,
+  lost:Number(document.getElementById("lost").value)||0,
+  points:Number(document.getElementById("points").value)||0,
+  net_run_rate:Number(document.getElementById("nrr").value)||0
+ };
+ const {error}=await db.from("points_table").upsert(data,{onConflict:"team_name"});
+ msg(error?error.message:"Points table saved.");
+ await refreshAll();
+}
+function renderAuctions(){
+ document.getElementById("auctionList").innerHTML=auctions.map(a=>{
+ const p=players.find(x=>String(x.id)===String(a.registration_id));
+ const t=teams.find(x=>String(x.id)===String(a.team_id));
+ return `<div class="item"><strong>${esc(p?.player_name||"Player #"+a.registration_id)}</strong>
+ <br><small>${esc(a.auction_status)} | ${esc(t?.name||"No team")} | ₹${esc(a.sold_price??"—")}</small></div>`;
+ }).join("")||"No auction results.";
+}
+async function saveAuction(){
+ const registration_id=document.getElementById("auctionPlayer").value;
+ const status=document.getElementById("auctionStatus").value;
+ const team_id=document.getElementById("auctionTeam").value;
+ const price=document.getElementById("soldPrice").value;
+ if(!registration_id){msg("Player নির্বাচন করুন।");return;}
+ if(status==="SOLD"&&(!team_id||price==="")){msg("SOLD হলে Team ও Price দিতে হবে।");return;}
+ const data={
+  registration_id:Number(registration_id),
+  team_id:status==="SOLD"?Number(team_id):null,
+  sold_price:status==="SOLD"?Number(price):null,
+  auction_status:status,
+  updated_at:new Date().toISOString()
+ };
+ const {error}=await db.from("auction_results").upsert(data,{onConflict:"registration_id"});
+ msg(error?error.message:"Auction result saved.");
+ if(!error){document.getElementById("soldPrice").value="";document.getElementById("auctionPlayer").value="";}
+ await refreshAll();
+}
+db.auth.getSession().then(async({data})=>{
+ if(data.session){
+  const {data:allowed,error}=await db.rpc("is_kpl_admin");
+  if(!error&&allowed===true){
+   document.getElementById("loginBox").classList.add("hidden");
+   document.getElementById("dashboard").classList.remove("hidden");
+   await refreshAll();
+  }else{await db.auth.signOut();}
+ }
+});
+</script>
+</body>
+</html>

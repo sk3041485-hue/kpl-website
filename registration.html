@@ -1,0 +1,1044 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player Registration | KPL 5.0</title>
+
+<style>
+:root {
+    --navy: #10151e;
+    --panel: #202b40;
+    --gold: #f5c400;
+    --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 15px 5%;
+    background: rgba(10, 15, 25, .97);
+    border-bottom: 2px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.logo h2 {
+    color: var(--gold);
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--gold);
+}
+
+.registration-note {
+    padding: 45px 20px;
+    text-align: center;
+    background: #1c2430;
+}
+
+.section-title {
+    color: var(--gold);
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.registration-note > p {
+    margin: 12px 0 22px;
+}
+
+.player-form {
+    max-width: 850px;
+    margin: 25px auto 0;
+    padding: 28px;
+    text-align: left;
+    background: #202b40;
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.player-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--gold);
+    font-weight: bold;
+}
+
+.player-form input,
+.player-form select,
+.player-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #657086;
+    border-radius: 7px;
+    background: #111827;
+    color: white;
+    font: inherit;
+}
+
+.player-form input:focus,
+.player-form select:focus,
+.player-form textarea:focus {
+    outline: 2px solid var(--gold);
+}
+
+.player-form input[type="file"] {
+    padding: 9px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* PHOTO PREVIEW AND CROP */
+
+.photo-help {
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.5;
+}
+
+.crop-box {
+    display: none;
+    margin-top: 15px;
+    padding: 16px;
+    background: #111827;
+    border: 1px solid #657086;
+    border-radius: 12px;
+}
+
+.crop-box.show {
+    display: block;
+}
+
+.crop-heading {
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.crop-instructions {
+    color: #d1d5db;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.crop-stage {
+    width: min(100%, 320px);
+    aspect-ratio: 4 / 5;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    background: #080c13;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    touch-action: none;
+    cursor: grab;
+}
+
+.crop-stage:active {
+    cursor: grabbing;
+}
+
+#cropCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.crop-controls {
+    max-width: 320px;
+    margin: 15px auto 0;
+}
+
+.crop-controls label {
+    display: block;
+    color: var(--gold);
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.crop-controls input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold);
+    padding: 0;
+    margin: 10px 0;
+}
+
+.crop-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.crop-buttons button {
+    flex: 1;
+    padding: 11px 8px;
+    font-size: 13px;
+}
+
+.crop-reset {
+    background: #354158 !important;
+    color: white !important;
+}
+
+.crop-preview-result {
+    display: none;
+    text-align: center;
+    margin-top: 15px;
+    color: #4ade80;
+    font-size: 13px;
+}
+
+.crop-preview-result.show {
+    display: block;
+}
+
+.crop-preview-result img {
+    display: block;
+    width: 120px;
+    height: 150px;
+    object-fit: contain;
+    background: #080c13;
+    border: 1px solid #4ade80;
+    border-radius: 8px;
+    margin: 10px auto;
+}
+
+.payment-box {
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: #111827;
+}
+
+.payment-box h3 {
+    color: var(--gold);
+    margin-bottom: 10px;
+}
+
+.payment-box p {
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+.payment-qr {
+    display: block;
+    width: min(100%, 330px);
+    height: auto;
+    margin: 16px auto;
+    border-radius: 8px;
+    background: white;
+}
+
+.upi-id {
+    text-align: center;
+    font-weight: bold;
+    color: var(--gold);
+    overflow-wrap: anywhere;
+}
+
+.payment-box label {
+    margin-top: 16px;
+}
+
+.form-notice {
+    margin: 22px 0;
+    padding: 14px;
+    border-left: 4px solid var(--gold);
+    background: #111827;
+    color: #e5e7eb;
+    line-height: 1.5;
+}
+
+.btn {
+    display: inline-block;
+    padding: 15px 30px;
+    background: var(--gold);
+    color: #111;
+    text-decoration: none;
+    border: 0;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.btn:hover {
+    background: white;
+    transform: scale(1.03);
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.form-message {
+    margin-top: 14px;
+    color: var(--gold);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    background: #080c13;
+    padding: 25px;
+}
+
+footer p { margin-top: 10px; }
+
+.credit {
+    color: var(--gold);
+    font-size: 12px;
+    margin-top: 15px;
+    opacity: .65;
+}
+
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a { font-size: 14px; }
+
+    .form-grid { grid-template-columns: 1fr; }
+
+    .full-width { grid-column: auto; }
+
+    .player-form { padding: 18px; }
+
+    .crop-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="kpl-logo.png" alt="KPL Logo">
+        <h2>KPL 5.0</h2>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="teams.html">Teams</a>
+        <a href="owners.html">Owners</a>
+        <a href="registration.html" class="active">Registration</a>
+        <a href="prize.html">Prize</a>
+        <a href="points.html">Points Table</a>
+        <a href="schedule.html">Match Schedule</a>
+    </nav>
+</header>
+
+<section class="registration-note" id="registration">
+
+    <h2 class="section-title">PLAYER REGISTRATION</h2>
+    <p>Fill in your details to register for KPL 5.0.</p>
+
+    <form class="player-form" id="playerRegistrationForm">
+
+        <div class="form-grid">
+
+            <label>Full Name *
+                <input type="text" name="fullName" required
+                    placeholder="Enter your full name">
+            </label>
+
+            <label>Date of Birth *
+                <input type="date" name="dateOfBirth" required>
+            </label>
+
+            <label>Mobile Number *
+                <input type="tel" name="mobile" required
+                    pattern="[0-9]{10}" maxlength="10"
+                    placeholder="10-digit mobile number">
+            </label>
+
+            <label>WhatsApp Number
+                <input type="tel" name="whatsapp"
+                    pattern="[0-9]{10}" maxlength="10"
+                    placeholder="10-digit WhatsApp number">
+            </label>
+
+            <label>Email Address
+                <input type="email" name="email"
+                    placeholder="example@email.com">
+            </label>
+
+            <label>Jersey Size *
+                <select name="jerseySize" required>
+                    <option value="">Select size</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                    <option value="XXXL">XXXL</option>
+                </select>
+            </label>
+
+            <label>Player Category *
+                <select name="category" required>
+                    <option value="">Select category</option>
+                    <option value="Batsman">Batsman</option>
+                    <option value="Bowler">Bowler</option>
+                    <option value="All-rounder">All-rounder</option>
+                    <option value="Wicket-keeper">Wicket-keeper</option>
+                </select>
+            </label>
+
+            <label>Batting Hand *
+                <select name="battingHand" required>
+                    <option value="">Select batting hand</option>
+                    <option value="Right-hand">Right-hand batsman</option>
+                    <option value="Left-hand">Left-hand batsman</option>
+                </select>
+            </label>
+
+            <label>Bowling Hand *
+                <select name="bowlingHand" required>
+                    <option value="">Select bowling hand</option>
+                    <option value="Right-arm">Right-arm bowler</option>
+                    <option value="Left-arm">Left-arm bowler</option>
+                    <option value="Does not bowl">Does not bowl</option>
+                </select>
+            </label>
+
+            <!-- PLAYER PHOTO AND CROP -->
+            <label class="full-width">
+                Player Photo
+
+                <input type="file"
+                    id="playerPhotoInput"
+                    name="playerPhoto"
+                    accept="image/*">
+
+                <span class="photo-help">
+                    ছবি নির্বাচন করার পর Preview দেখুন।
+                    Drag করে অবস্থান ঠিক করুন এবং Zoom করে Crop করুন।
+                </span>
+
+                <div class="crop-box" id="cropBox">
+
+                    <h3 class="crop-heading">PHOTO PREVIEW & CROP</h3>
+
+                    <p class="crop-instructions">
+                        ছবিটি আঙুল বা মাউস দিয়ে টেনে অবস্থান ঠিক করুন।
+                        Zoom Slider দিয়ে ছবি বড় বা ছোট করুন।
+                    </p>
+
+                    <div class="crop-stage" id="cropStage">
+                        <canvas id="cropCanvas"></canvas>
+                    </div>
+
+                    <div class="crop-controls">
+
+                        <label for="zoomSlider">
+                            Zoom In / Zoom Out
+                        </label>
+
+                        <input
+                            type="range"
+                            id="zoomSlider"
+                            min="1"
+                            max="3"
+                            step="0.01"
+                            value="1"
+                        >
+
+                        <div class="crop-buttons">
+                            <button type="button"
+                                class="crop-reset"
+                                id="resetCrop">
+                                RESET
+                            </button>
+
+                            <button type="button"
+                                id="confirmCrop">
+                                CONFIRM PHOTO
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="crop-preview-result" id="cropResult">
+                        <p>✓ Photo ready for registration</p>
+                        <img id="confirmedPhoto" alt="Confirmed player photo">
+                    </div>
+
+                </div>
+            </label>
+
+            <label class="full-width">Full Address *
+                <textarea name="address" required rows="3"
+                    placeholder="Village, Post Office, Police Station, District"></textarea>
+            </label>
+
+            <label class="full-width">Player Bio
+                <textarea name="bio" rows="3"
+                    placeholder="Briefly describe your cricket experience"></textarea>
+            </label>
+
+        </div>
+
+        <div class="payment-box full-width">
+
+            <h3>REGISTRATION FEE: ₹250</h3>
+
+            <p>Scan this QR code using any UPI app and pay ₹250.</p>
+
+            <img class="payment-qr"
+                src="payment-qr.jpg"
+                alt="KPL registration payment QR code">
+
+            <p class="upi-id">UPI ID: 8436837320-6@ybl</p>
+
+            <label>UPI Transaction ID / UTR Number *
+                <input type="text" name="transactionId"
+                    required
+                    placeholder="Enter the UTR number after payment">
+            </label>
+
+            <label>Payment Screenshot *
+                <input type="file" name="paymentScreenshot"
+                    accept="image/*" required>
+            </label>
+
+        </div>
+
+        <p class="form-notice">
+            Important: Paying ₹250 does not automatically register you.
+            Your application and payment must be checked by the KPL admin.
+        </p>
+
+        <button class="btn" type="submit">
+            SUBMIT REGISTRATION
+        </button>
+
+        <p id="formMessage" class="form-message" role="status"></p>
+
+    </form>
+</section>
+
+<footer>
+    <h3>KHALIPUR PREMIER LEAGUE</h3>
+    <p>Organised By: আলোর খোঁজে</p>
+    <p class="credit">
+        DEVELOPER - RAJAN SEIKH | MOB: 8436837320
+    </p>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://djgwsrjyibduqpkvaqkh.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_zmE-m4X3Q2c8HzuCT4o8Pw_-qaHw4aD";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("playerRegistrationForm");
+const message = document.getElementById("formMessage");
+const submitButton = form.querySelector('button[type="submit"]');
+
+const photoInput = document.getElementById("playerPhotoInput");
+const cropBox = document.getElementById("cropBox");
+const cropStage = document.getElementById("cropStage");
+const canvas = document.getElementById("cropCanvas");
+const ctx = canvas.getContext("2d");
+
+const zoomSlider = document.getElementById("zoomSlider");
+const resetCropButton = document.getElementById("resetCrop");
+const confirmCropButton = document.getElementById("confirmCrop");
+const cropResult = document.getElementById("cropResult");
+const confirmedPhoto = document.getElementById("confirmedPhoto");
+
+let originalImage = null;
+let originalFile = null;
+let croppedPhotoBlob = null;
+
+let zoom = 1;
+let offsetX = 0;
+let offsetY = 0;
+
+let dragging = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+
+const CROP_WIDTH = 720;
+const CROP_HEIGHT = 900;
+
+function getFormValue(formData, name) {
+    return String(formData.get(name) || "").trim();
+}
+
+/* DRAW IMAGE INSIDE CROP FRAME */
+
+function drawCrop() {
+
+    if (!originalImage) return;
+
+    const rect = cropStage.getBoundingClientRect();
+
+    const width = Math.round(rect.width * 2);
+    const height = Math.round(rect.height * 2);
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const scale = Math.max(
+        width / originalImage.naturalWidth,
+        height / originalImage.naturalHeight
+    ) * zoom;
+
+    const imageWidth = originalImage.naturalWidth * scale;
+    const imageHeight = originalImage.naturalHeight * scale;
+
+    const x = (width - imageWidth) / 2 + offsetX * 2;
+    const y = (height - imageHeight) / 2 + offsetY * 2;
+
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.fillStyle = "#080c13";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.drawImage(
+        originalImage,
+        x,
+        y,
+        imageWidth,
+        imageHeight
+    );
+}
+
+/* SELECT PHOTO */
+
+photoInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image.");
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("ছবির সাইজ 5 MB-এর বেশি হতে পারবে না।");
+        this.value = "";
+        return;
+    }
+
+    originalFile = file;
+    croppedPhotoBlob = null;
+
+    cropResult.classList.remove("show");
+
+    const imageURL = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = function() {
+
+        if (originalImage) {
+            URL.revokeObjectURL(originalImage.src);
+        }
+
+        originalImage = img;
+
+        zoom = 1;
+        offsetX = 0;
+        offsetY = 0;
+
+        zoomSlider.value = 1;
+
+        cropBox.classList.add("show");
+
+        requestAnimationFrame(drawCrop);
+
+    };
+
+    img.onerror = function() {
+        alert("ছবিটি খোলা যাচ্ছে না। অন্য ছবি নির্বাচন করুন।");
+        URL.revokeObjectURL(imageURL);
+    };
+
+    img.src = imageURL;
+
+});
+
+/* ZOOM CONTROL */
+
+zoomSlider.addEventListener("input", function() {
+
+    zoom = Number(this.value);
+
+    croppedPhotoBlob = null;
+    cropResult.classList.remove("show");
+
+    drawCrop();
+
+});
+
+/* RESET CROP */
+
+resetCropButton.addEventListener("click", function() {
+
+    zoom = 1;
+    offsetX = 0;
+    offsetY = 0;
+
+    zoomSlider.value = 1;
+
+    croppedPhotoBlob = null;
+    cropResult.classList.remove("show");
+
+    drawCrop();
+
+});
+
+/* DRAG IMAGE WITH MOUSE OR TOUCH */
+
+cropStage.addEventListener("pointerdown", function(event) {
+
+    if (!originalImage) return;
+
+    dragging = true;
+
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+
+    cropStage.setPointerCapture(event.pointerId);
+
+});
+
+cropStage.addEventListener("pointermove", function(event) {
+
+    if (!dragging) return;
+
+    const dx = event.clientX - lastPointerX;
+    const dy = event.clientY - lastPointerY;
+
+    offsetX += dx;
+    offsetY += dy;
+
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+
+    croppedPhotoBlob = null;
+    cropResult.classList.remove("show");
+
+    drawCrop();
+
+});
+
+function stopDragging() {
+    dragging = false;
+}
+
+cropStage.addEventListener("pointerup", stopDragging);
+cropStage.addEventListener("pointercancel", stopDragging);
+
+/* CONFIRM CROPPED PHOTO */
+
+confirmCropButton.addEventListener("click", function() {
+
+    if (!originalImage) {
+        alert("প্রথমে একটি ছবি নির্বাচন করুন।");
+        return;
+    }
+
+    const outputCanvas = document.createElement("canvas");
+
+    outputCanvas.width = CROP_WIDTH;
+    outputCanvas.height = CROP_HEIGHT;
+
+    const outputCtx = outputCanvas.getContext("2d");
+
+    const scale = Math.max(
+        CROP_WIDTH / originalImage.naturalWidth,
+        CROP_HEIGHT / originalImage.naturalHeight
+    ) * zoom;
+
+    const imageWidth = originalImage.naturalWidth * scale;
+    const imageHeight = originalImage.naturalHeight * scale;
+
+    const previewScale = canvas.width / cropStage.getBoundingClientRect().width;
+
+    const previewX = offsetX * previewScale;
+    const previewY = offsetY * previewScale;
+
+    const previewImageScale = Math.max(
+        canvas.width / originalImage.naturalWidth,
+        canvas.height / originalImage.naturalHeight
+    ) * zoom;
+
+    const previewImageWidth = originalImage.naturalWidth * previewImageScale;
+    const previewImageHeight = originalImage.naturalHeight * previewImageScale;
+
+    const previewImageX = (canvas.width - previewImageWidth) / 2 + previewX;
+    const previewImageY = (canvas.height - previewImageHeight) / 2 + previewY;
+
+    const ratioX = CROP_WIDTH / canvas.width;
+    const ratioY = CROP_HEIGHT / canvas.height;
+
+    outputCtx.fillStyle = "#080c13";
+    outputCtx.fillRect(0, 0, CROP_WIDTH, CROP_HEIGHT);
+
+    outputCtx.drawImage(
+        originalImage,
+        previewImageX * ratioX,
+        previewImageY * ratioY,
+        previewImageWidth * ratioX,
+        previewImageHeight * ratioY
+    );
+
+    outputCanvas.toBlob(function(blob) {
+
+        if (!blob) {
+            alert("ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।");
+            return;
+        }
+
+        croppedPhotoBlob = blob;
+
+        confirmedPhoto.src = URL.createObjectURL(blob);
+
+        cropResult.classList.add("show");
+
+        confirmCropButton.textContent = "PHOTO CONFIRMED ✓";
+
+    }, "image/jpeg", 0.90);
+
+});
+
+/* UPLOAD FILE TO SUPABASE */
+
+async function uploadFile(file, bucket) {
+
+    if (!file) return null;
+
+    if (!file.type.startsWith("image/")) {
+        throw new Error("শুধুমাত্র image file আপলোড করা যাবে।");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        throw new Error("ছবির সাইজ 5 MB-এর বেশি হতে পারবে না।");
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const filePath = crypto.randomUUID() + "." + extension;
+
+    const { error } = await db.storage
+        .from(bucket)
+        .upload(filePath, file, {
+            contentType: file.type,
+            upsert: false
+        });
+
+    if (error) throw error;
+
+    return filePath;
+}
+
+/* FORM SUBMISSION */
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+    message.textContent = "Please wait...";
+
+    try {
+
+        const formData = new FormData(form);
+
+        const playerName = getFormValue(formData, "fullName");
+        const phone = getFormValue(formData, "mobile");
+
+        if (!playerName || !phone) {
+            throw new Error("Player Name এবং Mobile Number দিতে হবে।");
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+            throw new Error("সঠিক 10-digit Mobile Number দিন।");
+        }
+
+        const photoFile = originalFile;
+        const paymentFile = formData.get("paymentScreenshot");
+
+        if (!photoFile) {
+            throw new Error("Player Photo নির্বাচন করুন।");
+        }
+
+        if (!croppedPhotoBlob) {
+            throw new Error("Player Photo Crop করে CONFIRM PHOTO চাপুন।");
+        }
+
+        if (!paymentFile || !paymentFile.size) {
+            throw new Error("Payment Screenshot আপলোড করুন।");
+        }
+
+        message.textContent = "ছবি আপলোড হচ্ছে...";
+
+        const croppedFile = new File(
+            [croppedPhotoBlob],
+            "player-photo.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const playerPhoto = await uploadFile(
+            croppedFile,
+            "kpl-player-photos"
+        );
+
+        const paymentScreenshot = await uploadFile(
+            paymentFile,
+            "kpl-payment-screenshots"
+        );
+
+        message.textContent = "Registration তথ্য সেভ হচ্ছে...";
+
+        const playerData = {
+
+            player_name: playerName,
+            phone: phone,
+
+            date_of_birth: getFormValue(formData, "dateOfBirth") || null,
+            whatsapp: getFormValue(formData, "whatsapp") || null,
+            email: getFormValue(formData, "email") || null,
+
+            jersey_size: getFormValue(formData, "jerseySize") || null,
+            category: getFormValue(formData, "category") || null,
+
+            batting_hand: getFormValue(formData, "battingHand") || null,
+            bowling_hand: getFormValue(formData, "bowlingHand") || null,
+
+            address: getFormValue(formData, "address") || null,
+            bio: getFormValue(formData, "bio") || null,
+
+            transaction_id: getFormValue(formData, "transactionId") || null,
+
+            player_photo: playerPhoto,
+            payment_screenshot: paymentScreenshot,
+
+            status: "pending"
+
+        };
+
+        const { error } = await db
+            .from("registrations")
+            .insert([playerData]);
+
+        if (error) throw error;
+
+        message.textContent =
+            "Registration Successful! আপনার আবেদন KPL Admin-এর যাচাইয়ের জন্য জমা হয়েছে।";
+
+        form.reset();
+
+        cropBox.classList.remove("show");
+        cropResult.classList.remove("show");
+
+        originalImage = null;
+        originalFile = null;
+        croppedPhotoBlob = null;
+
+        zoom = 1;
+        offsetX = 0;
+        offsetY = 0;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    } catch (error) {
+
+        console.error("Registration Error:", error);
+
+        message.textContent =
+            "Registration Failed: " + error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "SUBMIT REGISTRATION";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

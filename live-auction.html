@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPL 5.0 | Live Auction</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10151e;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 28px 15px;
+    background: linear-gradient(135deg, #080c13, #202b40);
+    border-bottom: 3px solid #f5c400;
+}
+
+header h1 {
+    color: #f5c400;
+    font-size: clamp(24px, 5vw, 38px);
+}
+
+header p {
+    margin-top: 10px;
+    color: #ddd;
+}
+
+.home-link {
+    display: inline-block;
+    margin-top: 16px;
+    color: #f5c400;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    width: 94%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.section-title {
+    color: #f5c400;
+    text-align: center;
+    font-size: 27px;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #26344b, #151d2a);
+    border: 1px solid #f5c400;
+    border-radius: 14px;
+    padding: 23px 10px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    color: #ddd;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card p {
+    color: #f5c400;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+input, select {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #53627a;
+    border-radius: 8px;
+    background: #202b40;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+button {
+    padding: 13px 20px;
+    background: #f5c400;
+    color: #111;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: white;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#message {
+    text-align: center;
+    color: #f5c400;
+    margin: 20px 0;
+    min-height: 20px;
+}
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.player-card {
+    background: linear-gradient(145deg, #26344b, #141b28);
+    border: 1px solid #526078;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: .3s;
+}
+
+.player-card:hover {
+    transform: translateY(-6px);
+    border-color: #f5c400;
+    box-shadow: 0 8px 22px rgba(245,196,0,.18);
+}
+
+/* PLAYER PHOTO - FULL IMAGE WITHOUT CROPPING */
+.player-photo-wrap {
+    width: 100%;
+    height: 320px;
+    background: #080c13;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.player-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #080c13;
+    display: block;
+}
+
+.photo-placeholder {
+    color: #f5c400;
+    font-size: 60px;
+}
+
+.player-info {
+    padding: 18px;
+}
+
+.player-info h2 {
+    color: white;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.team-name {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.price-label {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.sold-price {
+    color: #f5c400;
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.sold {
+    background: #123d2b;
+    color: #4ade80;
+}
+
+.unsold {
+    background: #4b1c25;
+    color: #ff7b7b;
+}
+
+.pending {
+    background: #493b12;
+    color: #f5c400;
+}
+
+.empty {
+    text-align: center;
+    color: #bbb;
+    padding: 40px 10px;
+    grid-column: 1 / -1;
+}
+
+.last-update {
+    text-align: center;
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 28px 15px;
+    background: #080c13;
+    border-top: 2px solid #f5c400;
+    margin-top: 50px;
+    color: #aaa;
+    line-height: 1.8;
+}
+
+footer span {
+    color: #f5c400;
+}
+
+@media(max-width: 850px) {
+    .player-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 17px 5px;
+    }
+
+    .stat-card h3 {
+        font-size: 10px;
+    }
+
+    .stat-card p {
+        font-size: 24px;
+    }
+
+    .controls {
+        flex-direction: column;
+    }
+
+    .player-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-photo-wrap {
+        height: 350px;
+    }
+
+    .section-title {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏏 KHALIPUR PREMIER LEAGUE</h1>
+    <p>KPL 5.0 | OFFICIAL LIVE AUCTION</p>
+    <a class="home-link" href="index.html">← BACK TO HOME</a>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">🏆 LIVE AUCTION RESULTS</h2>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>TOTAL PLAYERS</h3>
+            <p id="totalPlayers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>PLAYERS SOLD</h3>
+            <p id="soldPlayers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>PLAYERS UNSOLD</h3>
+            <p id="unsoldPlayers">0</p>
+        </div>
+
+    </div>
+
+    <div class="controls">
+
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search player or team..."
+        >
+
+        <select id="statusFilter">
+            <option value="ALL">All Players</option>
+            <option value="SOLD">Sold Players</option>
+            <option value="UNSOLD">Unsold Players</option>
+            <option value="PENDING">Pending Players</option>
+        </select>
+
+        <button id="refreshButton" onclick="loadAuction()">
+            ↻ Refresh
+        </button>
+
+    </div>
+
+    <div id="message">Loading auction results...</div>
+
+    <div class="player-grid" id="playerGrid">
+        <div class="empty">Loading players...</div>
+    </div>
+
+    <div class="last-update" id="lastUpdate">
+        Last updated: Not yet
+    </div>
+
+</main>
+
+<footer>
+    <p>KHALIPUR PREMIER LEAGUE - KPL 5.0</p>
+    <p>Organised By: আলোর খোঁজে</p>
+    <p>Developer: <span>RAJAN EDITZZ</span></p>
+</footer>
+
+<script>
+const SUPABASE_URL =
+    "https://djgwsrjyibduqpkvaqkh.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_zmE-m4X3Q2c8HzuCT4o8Pw_-qaHw4aD";
+
+const PHOTO_BUCKET = "kpl-player-photos";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let allPlayers = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function getPhotoURL(fileName) {
+    if (!fileName) return "";
+
+    const filePath = String(fileName)
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
+
+    return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${filePath}`;
+}
+
+async function loadAuction() {
+
+    const message = document.getElementById("message");
+    const refreshButton = document.getElementById("refreshButton");
+
+    message.textContent = "Updating auction results...";
+    refreshButton.disabled = true;
+
+    try {
+
+        const { data, error } = await db
+            .from("live_auction_results")
+            .select("*")
+            .order("updated_at", { ascending: false });
+
+        if (error) throw error;
+
+        allPlayers = data || [];
+
+        updateStats();
+        displayPlayers();
+
+        message.textContent = allPlayers.length
+            ? "Auction results updated successfully."
+            : "No auction results available yet.";
+
+        document.getElementById("lastUpdate").textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+    } catch (error) {
+
+        console.error("Auction error:", error);
+
+        message.textContent =
+            "Unable to load auction results. Please refresh the page.";
+
+    } finally {
+
+        refreshButton.disabled = false;
+
+    }
+}
+
+function updateStats() {
+
+    const total = allPlayers.length;
+
+    const sold = allPlayers.filter(
+        p => String(p.auction_status).toUpperCase() === "SOLD"
+    ).length;
+
+    const unsold = allPlayers.filter(
+        p => String(p.auction_status).toUpperCase() === "UNSOLD"
+    ).length;
+
+    document.getElementById("totalPlayers").textContent = total;
+    document.getElementById("soldPlayers").textContent = sold;
+    document.getElementById("unsoldPlayers").textContent = unsold;
+}
+
+function displayPlayers() {
+
+    const grid = document.getElementById("playerGrid");
+
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const filter = document.getElementById("statusFilter").value;
+
+    const filtered = allPlayers.filter(player => {
+
+        const name = String(player.player_name || "").toLowerCase();
+        const team = String(player.team_name || "").toLowerCase();
+        const status = String(player.auction_status || "PENDING")
+            .toUpperCase();
+
+        const matchesSearch =
+            name.includes(search) || team.includes(search);
+
+        const matchesFilter =
+            filter === "ALL" || status === filter;
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (!filtered.length) {
+        grid.innerHTML = `
+            <div class="empty">No players found.</div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(player => {
+
+        const status = String(
+            player.auction_status || "PENDING"
+        ).toUpperCase();
+
+        const statusClass =
+            status === "SOLD" ? "sold" :
+            status === "UNSOLD" ? "unsold" : "pending";
+
+        const photoURL = getPhotoURL(player.player_photo);
+
+        const price =
+            status === "SOLD" && player.sold_price != null
+                ? "₹" + Number(player.sold_price).toLocaleString("en-IN")
+                : "-";
+
+        const playerName = escapeHTML(
+            player.player_name || "Unknown Player"
+        );
+
+        return `
+            <article class="player-card">
+
+                <div class="player-photo-wrap">
+                    ${
+                        photoURL
+                        ? `
+                            <img
+                                class="player-photo"
+                                src="${escapeHTML(photoURL)}"
+                                alt="${playerName}"
+                                loading="lazy"
+                                onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+                            >
+                            <div class="photo-placeholder" style="display:none;">
+                                🏏
+                            </div>
+                          `
+                        : `
+                            <div class="photo-placeholder">🏏</div>
+                          `
+                    }
+                </div>
+
+                <div class="player-info">
+
+                    <h2>${playerName}</h2>
+
+                    <p class="team-name">
+                        🏏 ${escapeHTML(player.team_name || "Team Not Assigned")}
+                    </p>
+
+                    <p class="price-label">SOLD PRICE</p>
+
+                    <div class="sold-price">${price}</div>
+
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(status)}
+                    </span>
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+document.getElementById("searchInput")
+    .addEventListener("input", displayPlayers);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", displayPlayers);
+
+loadAuction();
+
+setInterval(loadAuction, 15000);
+</script>
+
+</body>
+</html>

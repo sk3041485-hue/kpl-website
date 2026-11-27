@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPL 5.0 | Team Owners</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gold: #f5c542;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #061426, #102b4e, #061426);
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 25px 15px;
+    background: rgba(0,0,0,0.35);
+    border-bottom: 2px solid var(--gold);
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    color: var(--gold);
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #ddd;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 15px 10px;
+    background: #081a30;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 30px 15px;
+}
+
+.section-title {
+    text-align: center;
+    color: var(--gold);
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #ccc;
+    margin-bottom: 30px;
+}
+
+.owners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+}
+
+.owner-card {
+    background: linear-gradient(145deg, #102b4e, #071629);
+    border: 1px solid rgba(245,197,66,0.5);
+    border-radius: 18px;
+    padding: 25px 15px;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.3);
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.owner-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 8px 25px rgba(245,197,66,0.18);
+}
+
+/* TEAM LOGOS - NO BOX, NO BORDER, NO BACKGROUND */
+.team-logo {
+    display: block;
+    width: 125px;
+    height: 125px;
+    margin: 0 auto 18px;
+    padding: 0;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* ATAUR EMPTY GOLDEN FRAME */
+.ataur-photo-frame {
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 18px;
+    border: 4px solid var(--gold);
+    border-radius: 50%;
+    background: #071426;
+}
+
+/* OWNER PHOTOS */
+.owner-photo {
+    display: block;
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 18px;
+    padding: 5px;
+    border: 4px solid var(--gold);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    background: #071426;
+}
+
+.owner-card h2 {
+    color: var(--gold);
+    font-size: 17px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.owner-card p {
+    color: #ddd;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.team-name {
+    font-weight: bold;
+    color: white !important;
+    margin-top: 8px;
+}
+
+.view-more {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px 10px;
+    margin-top: 30px;
+    background: #061426;
+    border-top: 1px solid var(--gold);
+    color: #ccc;
+    font-size: 13px;
+}
+
+.watermark {
+    color: rgba(255,255,255,0.35);
+    font-size: 11px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+}
+
+/* DETAILS POPUP */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: linear-gradient(145deg, #102b4e, #061426);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    position: relative;
+}
+
+.modal-content h2 {
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.modal-content p {
+    margin: 10px 0;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.modal-content a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.close-btn {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.close-btn:hover {
+    color: var(--gold);
+}
+
+@media(max-width: 500px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+    .owner-photo,
+    .ataur-photo-frame {
+        width: 180px;
+        height: 180px;
+    }
+
+    .team-logo {
+        width: 115px;
+        height: 115px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="kpl-logo.png" alt="KPL Logo" class="logo">
+    <h1>KHALIPUR PREMIER LEAGUE</h1>
+    <p>KPL 5.0 | TEAM OWNERS</p>
+</header>
+
+<nav>
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT</a>
+    <a href="teams.html">TEAMS</a>
+    <a href="owners.html">OWNERS</a>
+    <a href="registration.html">REGISTRATION</a>
+    <a href="prize.html">PRIZE</a>
+    <a href="points.html">POINTS TABLE</a>
+    <a href="schedule.html">SCHEDULE</a>
+</nav>
+
+<div class="container">
+
+    <h2 class="section-title">TEAM OWNERS</h2>
+    <p class="subtitle">Meet the Owners of KPL 5.0</p>
+
+    <div class="owners-grid">
+
+        <!-- 1. CHINISHPUR EVERGREEN CLUB -->
+        <div class="owner-card" onclick="openModal('ataurModal')">
+            <img src="team-logos/chinishpur-evergreen-logo.jpg"
+                 alt="CHINISHPUR EVERGREEN CLUB"
+                 class="team-logo">
+
+            <div class="ataur-photo-frame"></div>
+
+            <h2>Md Ataur Rahaman</h2>
+            <p class="team-name">CHINISHPUR EVERGREEN CLUB</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 2. HATTALA KNIGHT RIDERS -->
+        <div class="owner-card" onclick="openModal('hattalaModal')">
+            <img src="team-logos/hattala-knight-riders-logo.jpg"
+                 alt="HATTALA KNIGHT RIDERS"
+                 class="team-logo">
+
+            <img src="hattala-owner.jpg"
+                 alt="Sun SK and Sayan Mondal"
+                 class="owner-photo">
+
+            <h2>SUN SK &amp; SAYAN MONDAL</h2>
+            <p class="team-name">HATTALA KNIGHT RIDERS</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 3. HIT & RUN KATWA -->
+        <div class="owner-card" onclick="openModal('hitrunModal')">
+            <img src="team-logos/hit-and-run-katwa-logo.jpg"
+                 alt="HIT & RUN KATWA"
+                 class="team-logo">
+
+            <img src="hit-run-owner.png"
+                 alt="Shahin Ali, Imran Khan and Arif SK"
+                 class="owner-photo">
+
+            <h2>SHAHIN ALI, IMRAN KHAN, ARIF SK</h2>
+            <p class="team-name">HIT &amp; RUN KATWA</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 4. HUNTER 11 -->
+        <div class="owner-card" onclick="openModal('hunterModal')">
+            <img src="team-logos/hunter-11-logo.jpg"
+                 alt="HUNTER 11"
+                 class="team-logo">
+
+            <img src="hunter11-owner.png"
+                 alt="Suhan SK, MD Misba, Rohit SK and Rafikul Islam"
+                 class="owner-photo">
+
+            <h2>SUHAN SK, MD MISBA, ROHIT SK, RAFIKUL ISLAM</h2>
+            <p class="team-name">HUNTER 11</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 5. MSK CRICKET BOYS -->
+        <div class="owner-card" onclick="openModal('mskModal')">
+            <img src="team-logos/msk-cricket-boys-logo.jpg"
+                 alt="MSK CRICKET BOYS"
+                 class="team-logo">
+
+            <img src="msk-owner.jpg"
+                 alt="Mishor SK"
+                 class="owner-photo">
+
+            <h2>MISHOR SK</h2>
+            <p class="team-name">MSK CRICKET BOYS</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 6. GEETGRAM YOUNG STAR -->
+        <div class="owner-card" onclick="openModal('geetgramModal')">
+            <img src="team-logos/geetgram-young-star-logo.jpg"
+                 alt="GEETGRAM YOUNG STAR"
+                 class="team-logo">
+
+            <img src="geetgram-owner-round.png"
+                 alt="Badol SK and Tomas SK"
+                 class="owner-photo">
+
+            <h2>BADOL SK &amp; TOMAS SK</h2>
+            <p class="team-name">GEETGRAM YOUNG STAR</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 7. NAZRUL SANGHA FUTISANKO -->
+        <div class="owner-card" onclick="openModal('nazrulModal')">
+            <img src="team-logos/nazrul-sangha-futisanko-logo.jpg"
+                 alt="NAZRUL SANGHA FUTISANKO"
+                 class="team-logo">
+
+            <img src="nazrul-sangha-owner.jpg"
+                 alt="Sabir, Newton, Rahim, Aulad, Samir and Baban"
+                 class="owner-photo">
+
+            <h2>SABIR, NEWTON, RAHIM, AULAD, SAMIR, BABAN</h2>
+            <p class="team-name">NAZRUL SANGHA FUTISANKO</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+        <!-- 8. JACK BOYS ANKHONA -->
+        <div class="owner-card" onclick="openModal('jackModal')">
+            <img src="team-logos/jack-boys-ankhona-logo.jpg"
+                 alt="JACK BOYS ANKHONA"
+                 class="team-logo">
+
+            <img src="jakiruddin-owner.png"
+                 alt="Jakiruddin Khan"
+                 class="owner-photo">
+
+            <h2>JAKIRUDDIN KHAN</h2>
+            <p class="team-name">JACK BOYS ANKHONA</p>
+            <span class="view-more">VIEW DETAILS</span>
+        </div>
+
+    </div>
+</div>
+
+<!-- ATAUR DETAILS -->
+<div class="modal" id="ataurModal" onclick="outsideClose(event, 'ataurModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('ataurModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Name:</strong> Md Ataur Rahaman</p>
+        <p><strong>Team:</strong> CHINISHPUR EVERGREEN CLUB</p>
+        <p><strong>Mobile:</strong> <a href="tel:9830020322">9830020322</a></p>
+        <p><strong>Email:</strong> <a href="mailto:mdataurrahaman2021@gmail.com">mdataurrahaman2021@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- HATTALA DETAILS -->
+<div class="modal" id="hattalaModal" onclick="outsideClose(event, 'hattalaModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('hattalaModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Name:</strong> SUN SK &amp; SAYAN MONDAL</p>
+        <p><strong>Team:</strong> HATTALA KNIGHT RIDERS</p>
+        <p><strong>Mobile:</strong> <a href="tel:877041232">877041232</a></p>
+        <p><strong>Email:</strong> <a href="mailto:sunskkhalipur2106@gmail.com">sunskkhalipur2106@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- HIT & RUN DETAILS -->
+<div class="modal" id="hitrunModal" onclick="outsideClose(event, 'hitrunModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('hitrunModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Names:</strong> SHAHIN ALI, IMRAN KHAN, ARIF SK</p>
+        <p><strong>Team:</strong> HIT &amp; RUN KATWA</p>
+        <p><strong>Mobile:</strong> <a href="tel:7501180484">7501180484</a></p>
+        <p><strong>Email:</strong> <a href="mailto:Shahinali380@gmail.com">Shahinali380@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- HUNTER DETAILS -->
+<div class="modal" id="hunterModal" onclick="outsideClose(event, 'hunterModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('hunterModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Names:</strong> SUHAN SK, MD MISBA, ROHIT SK, RAFIKUL ISLAM</p>
+        <p><strong>Team:</strong> HUNTER 11</p>
+        <p><strong>Mobile:</strong> <a href="tel:7908539067">7908539067</a></p>
+        <p><strong>Email:</strong> <a href="mailto:hunter11@gmail.com">hunter11@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- MSK DETAILS -->
+<div class="modal" id="mskModal" onclick="outsideClose(event, 'mskModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('mskModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Name:</strong> MISHOR SK</p>
+        <p><strong>Team:</strong> MSK CRICKET BOYS</p>
+        <p><strong>Mobile:</strong> <a href="tel:9134742170">9134742170</a></p>
+        <p><strong>Email:</strong> <a href="mailto:mishorskchinishpur2026@gmail.com">mishorskchinishpur2026@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- GEETGRAM DETAILS -->
+<div class="modal" id="geetgramModal" onclick="outsideClose(event, 'geetgramModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('geetgramModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Names:</strong> BADOL SK, TOMAS SK</p>
+        <p><strong>Team:</strong> GEETGRAM YOUNG STAR</p>
+        <p><strong>Mobile:</strong> <a href="tel:9609090987">9609090987</a></p>
+        <p><strong>Email:</strong> <a href="mailto:badolskgeetgram2026@gmail.com">badolskgeetgram2026@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- NAZRUL DETAILS -->
+<div class="modal" id="nazrulModal" onclick="outsideClose(event, 'nazrulModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('nazrulModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Names:</strong> SABIR, NEWTON, RAHIM, AULAD, SAMIR, BABAN</p>
+        <p><strong>Team:</strong> NAZRUL SANGHA FUTISANKO</p>
+        <p><strong>Mobile:</strong> <a href="tel:6295010378">6295010378</a></p>
+        <p><strong>Email:</strong> <a href="mailto:nazrulsanghafutisanko2027@gmail.com">nazrulsanghafutisanko2027@gmail.com</a></p>
+    </div>
+</div>
+
+<!-- JACK BOYS DETAILS -->
+<div class="modal" id="jackModal" onclick="outsideClose(event, 'jackModal')">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('jackModal')">&times;</button>
+        <h2>OWNER DETAILS</h2>
+        <p><strong>Name:</strong> JAKIRUDDIN KHAN</p>
+        <p><strong>Team:</strong> JACK BOYS ANKHONA</p>
+        <p><strong>Mobile:</strong> <a href="tel:7557085456">7557085456</a></p>
+        <p><strong>Email:</strong> <a href="mailto:jakiruddinkhanankhona2105@gmail.com">jakiruddinkhanankhona2105@gmail.com</a></p>
+    </div>
+</div>
+
+<footer>
+    <p>Organised By – আলোর খোঁজে</p>
+    <p>KHALIPUR PREMIER LEAGUE | KPL 5.0</p>
+    <p class="watermark">RAJAN EDITZZ</p>
+</footer>
+
+<script>
+function openModal(id) {
+    document.getElementById(id).style.display = "flex";
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+function outsideClose(event, id) {
+    if (event.target.id === id) {
+        closeModal(id);
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".modal").forEach(function(modal) {
+            modal.style.display = "none";
+        });
+    }
+});
+</script>
+
+</body>
+</html>

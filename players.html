@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Players | KPL 5.0</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy: #10151e;
+    --gold: #f5c400;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--navy);
+    color: white;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 12px 4%;
+    background: #080c13;
+    border-bottom: 2px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+.logo h2 {
+    color: var(--gold);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 17px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--gold);
+}
+
+/* PAGE HEADING */
+.page-heading {
+    text-align: center;
+    padding: 45px 15px 20px;
+}
+
+.page-heading h1 {
+    color: var(--gold);
+    font-size: clamp(27px, 5vw, 40px);
+    margin-bottom: 12px;
+}
+
+.page-heading p {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+/* SEARCH */
+.toolbar {
+    max-width: 650px;
+    margin: 20px auto 30px;
+    padding: 0 15px;
+    text-align: center;
+}
+
+.count {
+    display: inline-block;
+    color: var(--gold);
+    background: #202b40;
+    border: 1px solid var(--gold);
+    border-radius: 30px;
+    padding: 12px 22px;
+    margin-bottom: 18px;
+    font-weight: bold;
+}
+
+#playerSearch {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    background: #202b40;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+#playerSearch::placeholder {
+    color: #aab4c5;
+}
+
+/* PLAYER GRID */
+.players-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* PLAYER CARD */
+.player-card {
+    overflow: hidden;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #26344b, #141b28);
+    transition: .3s;
+}
+
+.player-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 18px rgba(245,196,0,.25);
+}
+
+/* SMALL PLAYER PHOTO */
+.player-photo {
+    width: 100%;
+    height: 160px;
+    display: block;
+    object-fit: cover;
+    object-position: center 25%;
+    background: #202b40;
+}
+
+.player-info {
+    padding: 14px 10px 18px;
+    text-align: center;
+}
+
+.player-info h3 {
+    color: var(--gold);
+    font-size: 17px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.player-category {
+    display: inline-block;
+    background: #111827;
+    border: 1px solid #657086;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.player-village {
+    display: block;
+    color: #e5e7eb;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.player-village strong {
+    color: var(--gold);
+}
+
+/* MESSAGES */
+.message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 30px;
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+.error {
+    color: #fca5a5;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    background: #080c13;
+    padding: 28px 15px;
+    border-top: 2px solid var(--gold);
+}
+
+footer h3 {
+    color: var(--gold);
+    margin-bottom: 12px;
+}
+
+footer p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.credit {
+    color: var(--gold);
+    opacity: .65;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1000px) {
+    .players-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 768px) {
+    header {
+        flex-direction: column;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .players-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .player-photo {
+        height: 150px;
+    }
+
+    .player-info h3 {
+        font-size: 14px;
+    }
+}
+
+@media(max-width: 380px) {
+    .players-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .player-photo {
+        height: 135px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="kpl-logo.png" alt="KPL Logo">
+        <h2>KPL 5.0</h2>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="teams.html">Teams</a>
+        <a href="owners.html">Owners</a>
+        <a href="players.html" class="active">Players</a>
+        <a href="registration.html">Registration</a>
+        <a href="prize.html">Prize</a>
+        <a href="points.html">Points Table</a>
+        <a href="schedule.html">Match Schedule</a>
+    </nav>
+</header>
+
+<section class="page-heading">
+    <h1>🏏 ALL KPL PLAYERS</h1>
+    <p>Meet All Registered Players of Khalipur Premier League 5.0</p>
+</section>
+
+<div class="toolbar">
+
+    <div class="count">
+        TOTAL REGISTERED PLAYERS:
+        <span id="playerCount">0</span>
+    </div>
+
+    <input
+        type="search"
+        id="playerSearch"
+        placeholder="Search player by name, category or village..."
+    >
+
+</div>
+
+<div class="players-grid" id="playersGrid">
+    <p class="message">Loading players...</p>
+</div>
+
+<footer>
+    <h3>KHALIPUR PREMIER LEAGUE</h3>
+    <p>Organised By: আলোর খোঁজে</p>
+    <p>Venue: Khalipur Rajmata Dighir Par</p>
+    <p class="credit">DEVELOPER - RAJAN SEIKH | MOB: 8436837320</p>
+</footer>
+
+<script>
+const SUPABASE_URL =
+"https://djgwsrjyibduqpkvaqkh.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_zmE-m4X3Q2c8HzuCT4o8Pw_-qaHw4aD";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const PHOTO_BUCKET = "kpl-player-photos";
+
+const playersGrid = document.getElementById("playersGrid");
+const playerCount = document.getElementById("playerCount");
+const playerSearch = document.getElementById("playerSearch");
+
+let allPlayers = [];
+
+function getPhotoURL(filePath) {
+    if (!filePath) return "";
+
+    const safePath = String(filePath)
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
+
+    return `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${safePath}`;
+}
+
+function showMessage(message, isError = false) {
+    playersGrid.innerHTML = "";
+
+    const p = document.createElement("p");
+    p.className = "message";
+
+    if (isError) {
+        p.classList.add("error");
+    }
+
+    p.textContent = message;
+    playersGrid.appendChild(p);
+}
+
+function createPlayerCard(player) {
+    const card = document.createElement("div");
+    card.className = "player-card";
+
+    const photo = document.createElement("img");
+    photo.className = "player-photo";
+    photo.alt = "Player Photo";
+    photo.loading = "lazy";
+
+    if (player.player_photo) {
+        photo.src = getPhotoURL(player.player_photo);
+    } else {
+        photo.style.display = "none";
+    }
+
+    photo.onerror = function() {
+        this.style.display = "none";
+    };
+
+    const info = document.createElement("div");
+    info.className = "player-info";
+
+    const name = document.createElement("h3");
+    name.textContent = player.player_name || "KPL Player";
+
+    const category = document.createElement("span");
+    category.className = "player-category";
+    category.textContent = player.category || "Category not specified";
+
+    const village = document.createElement("p");
+    village.className = "player-village";
+
+    const villageLabel = document.createElement("strong");
+    villageLabel.textContent = "📍 Village: ";
+
+    const villageName = document.createTextNode(
+        player.village || "Not specified"
+    );
+
+    village.appendChild(villageLabel);
+    village.appendChild(villageName);
+
+    info.appendChild(name);
+    info.appendChild(category);
+    info.appendChild(village);
+
+    card.appendChild(photo);
+    card.appendChild(info);
+
+    return card;
+}
+
+function displayPlayers(players) {
+    playersGrid.innerHTML = "";
+
+    if (!players.length) {
+        showMessage("কোনো Player পাওয়া যায়নি।");
+        return;
+    }
+
+    players.forEach(player => {
+        playersGrid.appendChild(createPlayerCard(player));
+    });
+}
+
+function searchPlayers() {
+    const search = playerSearch.value.trim().toLowerCase();
+
+    const filtered = allPlayers.filter(player => {
+        const name = String(player.player_name || "").toLowerCase();
+        const category = String(player.category || "").toLowerCase();
+        const village = String(player.village || "").toLowerCase();
+
+        return name.includes(search) ||
+               category.includes(search) ||
+               village.includes(search);
+    });
+
+    displayPlayers(filtered);
+}
+
+async function loadPlayers() {
+    try {
+        const { data, error } = await db
+            .from("kpl_public_players")
+            .select("player_name, category, player_photo, village")
+            .order("player_name", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        allPlayers = data || [];
+
+        playerCount.textContent = allPlayers.length;
+
+        searchPlayers();
+
+    } catch (error) {
+        console.error("Players loading error:", error);
+
+        showMessage(
+            "Players লোড করা যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+            true
+        );
+    }
+}
+
+playerSearch.addEventListener("input", searchPlayers);
+
+loadPlayers();
+
+setInterval(loadPlayers, 30000);
+</script>
+
+</body>
+</html>

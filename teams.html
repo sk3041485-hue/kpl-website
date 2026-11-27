@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teams | KPL 5.0</title>
+
+<style>
+:root {
+    --navy: #10151e;
+    --panel: #202b40;
+    --gold: #f5c400;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+}
+
+/* HEADER */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 15px 5%;
+    background: rgba(10,15,25,.97);
+    border-bottom: 2px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.logo h2 {
+    color: var(--gold);
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--gold);
+}
+
+/* PAGE */
+.teams {
+    padding: 48px 20px;
+    min-height: 65vh;
+    text-align: center;
+}
+
+.section-title {
+    color: var(--gold);
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+/* TEAM BOXES */
+.team-container {
+    max-width: 1100px;
+    margin: 25px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.team-card {
+    background: linear-gradient(135deg, #202b45, #111827);
+    color: white;
+    padding: 25px 15px;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,.4);
+    transition: .3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 210px;
+}
+
+.team-card:hover {
+    background: #b8860b;
+    color: black;
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px var(--gold);
+}
+
+/* TEAM LOGOS - NO EXTRA BOX OR BORDER */
+.team-card img {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    margin: 0 auto 15px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    background: #080c13;
+    padding: 25px;
+}
+
+footer h3 {
+    margin-bottom: 10px;
+}
+
+footer p {
+    margin: 8px 0;
+}
+
+.credit {
+    color: var(--gold);
+    font-size: 12px;
+    margin-top: 15px;
+    opacity: .65;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    .team-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .team-card {
+        font-size: 15px;
+        padding: 20px 10px;
+        min-height: 190px;
+    }
+
+    .team-card img {
+        width: 105px;
+        height: 105px;
+    }
+
+    .section-title {
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">
+        <img src="kpl-logo.png" alt="KPL Logo">
+        <h2>KPL 5.0</h2>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="teams.html" class="active">Teams</a>
+        <a href="owners.html">Owners</a>
+        <a href="registration.html">Registration</a>
+        <a href="prize.html">Prize</a>
+        <a href="points.html">Points Table</a>
+        <a href="schedule.html">Match Schedule</a>
+    </nav>
+</header>
+
+<!-- PARTICIPATING TEAMS -->
+<main class="teams">
+
+    <h1 class="section-title">
+        KPL 5.0 - PARTICIPATING TEAMS
+    </h1>
+
+    <div class="team-container">
+
+        <!-- 1. CHINISHPUR EVERGREEN CLUB -->
+        <div class="team-card">
+            <img src="team-logos/chinishpur-evergreen-logo.jpg"
+                 alt="Chinishpur Evergreen Club Logo">
+            CHINISHPUR EVERGREEN CLUB
+        </div>
+
+        <!-- 2. HATTALA KNIGHT RIDERS -->
+        <div class="team-card">
+            <img src="team-logos/hattala-knight-riders-logo.jpg"
+                 alt="Hattala Knight Riders Logo">
+            HATTALA KNIGHT RIDERS
+        </div>
+
+        <!-- 3. HIT & RUN KATWA -->
+        <div class="team-card">
+            <img src="team-logos/hit-and-run-katwa-logo.jpg"
+                 alt="Hit and Run Katwa Logo">
+            HIT &amp; RUN KATWA
+        </div>
+
+        <!-- 4. HUNTER 11 -->
+        <div class="team-card">
+            <img src="team-logos/hunter-11-logo.jpg"
+                 alt="Hunter 11 Logo">
+            HUNTER 11
+        </div>
+
+        <!-- 5. MSK CRICKET BOYS -->
+        <div class="team-card">
+            <img src="team-logos/msk-cricket-boys-logo.jpg"
+                 alt="MSK Cricket Boys Logo">
+            MSK CRICKET BOYS
+        </div>
+
+        <!-- 6. GEETGRAM YOUNG STAR -->
+        <div class="team-card">
+            <img src="team-logos/geetgram-young-star-logo.jpg"
+                 alt="Geetgram Young Star Logo">
+            GEETGRAM YOUNG STAR
+        </div>
+
+        <!-- 7. NAZRUL SANGHA FUTISANKO -->
+        <div class="team-card">
+            <img src="team-logos/nazrul-sangha-futisanko-logo.jpg"
+                 alt="Nazrul Sangha Futisanko Logo">
+            NAZRUL SANGHA FUTISANKO
+        </div>
+
+        <!-- 8. JACK BOYS ANKHONA -->
+        <div class="team-card">
+            <img src="team-logos/jack-boys-ankhona-logo.jpg"
+                 alt="Jack Boys Ankhona Logo">
+            JACK BOYS ANKHONA
+        </div>
+
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <h3>KHALIPUR PREMIER LEAGUE</h3>
+    <p>Organised By: আলোর খোঁজে</p>
+    <p class="credit">
+        DEVELOPER - RAJAN SEIKH | MOB: 8436837320
+    </p>
+</footer>
+
+</body>
+</html>
